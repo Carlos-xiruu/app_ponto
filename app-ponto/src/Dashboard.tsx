@@ -138,7 +138,7 @@ export default function Dashboard() {
         };
       }
       
-      if (['FOLGA', 'FÉRIAS', 'VIAGEM'].includes(ponto.obra_nome)) {
+      if (['FOLGA', 'FÉRIAS', 'VIAGEM', 'ATESTADO'].includes(ponto.obra_nome)) {
         agrupamento[chave].isEspecial = ponto.obra_nome;
       }
 
@@ -326,6 +326,7 @@ export default function Dashboard() {
     if (linha.isEspecial === 'FOLGA') tipo = 'folga';
     else if (linha.isEspecial === 'FÉRIAS') tipo = 'ferias';
     else if (linha.isEspecial === 'VIAGEM') tipo = 'viagem';
+    else if (linha.isEspecial === 'ATESTADO') tipo = 'atestado';
 
     setFormManual({
       funcionario_id: linha.funcionario_id,
@@ -406,7 +407,7 @@ export default function Dashboard() {
         batidasMassa.push({ funcionario_id: formManual.funcionario_id, tipo_registro: 'entrada', data_hora: dataEntradaUtc, obra_nome: obraFinal });
         batidasMassa.push({ funcionario_id: formManual.funcionario_id, tipo_registro: 'saida', data_hora: dataSaidaUtc, obra_nome: obraFinal });
       } else {
-        const labelEspecial = formManual.tipo_lancamento === 'folga' ? 'FOLGA' : formManual.tipo_lancamento === 'ferias' ? 'FÉRIAS' : 'VIAGEM';
+        const labelEspecial = formManual.tipo_lancamento === 'folga' ? 'FOLGA' : formManual.tipo_lancamento === 'ferias' ? 'FÉRIAS' : formManual.tipo_lancamento === 'atestado' ? 'ATESTADO' : 'VIAGEM';
         const horaGenerica = new Date(y, m, d, 0, 0, 0).toISOString();
         
         batidasMassa.push({ funcionario_id: formManual.funcionario_id, tipo_registro: 'entrada', data_hora: horaGenerica, obra_nome: labelEspecial });
@@ -694,6 +695,7 @@ export default function Dashboard() {
                     <option value="folga">Lançar Folga</option>
                     <option value="ferias">Lançar Férias</option>
                     <option value="viagem">Lançar Viagem Corporativa</option>
+                    <option value="atestado">Lançar Atestado</option>
                   </select>
                 </div>
                 

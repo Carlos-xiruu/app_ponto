@@ -73,7 +73,7 @@ export default function BaterPonto() {
       const dataHojeLocal = new Date().toLocaleDateString('pt-BR');
 
       if (dataAcaoLocal === dataHojeLocal) {
-        if (['FOLGA', 'FÉRIAS', 'VIAGEM'].includes(ultimaAcao.obra_nome)) {
+        if (['FOLGA', 'FÉRIAS', 'VIAGEM', 'ATESTADO'].includes(ultimaAcao.obra_nome)) {
            setJornadaAtual({ status: 'especial', bloqueadoPorHoje: true, obraNomeAtual: ultimaAcao.obra_nome });
         } 
         else if (ultimaAcao.tipo_registro === 'saida') {
@@ -125,7 +125,7 @@ export default function BaterPonto() {
         
         if (!agrupadoVisual[dataStrVisual]) agrupadoVisual[dataStrVisual] = [];
         
-        if (['FOLGA', 'FÉRIAS', 'VIAGEM'].includes(ponto.obra_nome)) {
+        if (['FOLGA', 'FÉRIAS', 'VIAGEM', 'ATESTADO'].includes(ponto.obra_nome)) {
            if (!agrupadoVisual[dataStrVisual].some(p => p.isEspecial)) {
               agrupadoVisual[dataStrVisual].push({ id: ponto.id, isEspecial: ponto.obra_nome });
            }
@@ -140,7 +140,7 @@ export default function BaterPonto() {
 
         if (!diasParaCalculo[dataKeyMath]) diasParaCalculo[dataKeyMath] = { entrada: null, saida: null, isEspecial: false, obra: ponto.obra_nome || 'Base' };
         
-        if (['FOLGA', 'FÉRIAS', 'VIAGEM'].includes(ponto.obra_nome)) {
+        if (['FOLGA', 'FÉRIAS', 'VIAGEM', 'ATESTADO'].includes(ponto.obra_nome)) {
            diasParaCalculo[dataKeyMath].isEspecial = true;
         }
 
@@ -216,7 +216,7 @@ export default function BaterPonto() {
 
         if (!dias[dataLocal]) dias[dataLocal] = { data: dataLocal, entrada: null, saida: null, totalDia: 0, obra: ponto.obra_nome || 'Base', isEspecial: false, intervaloLabel: '-' };
         
-        if (['FOLGA', 'FÉRIAS', 'VIAGEM'].includes(ponto.obra_nome)) {
+        if (['FOLGA', 'FÉRIAS', 'VIAGEM', 'ATESTADO'].includes(ponto.obra_nome)) {
           dias[dataLocal].isEspecial = ponto.obra_nome;
         }
 
@@ -441,7 +441,7 @@ export default function BaterPonto() {
               {jornadaAtual.status === 'especial' ? (
                  <>
                     <AlertCircle size={18} className="shrink-0" />
-                    <span className="text-sm font-semibold">Você está em {jornadaAtual.obraNomeAtual}. Aproveite!</span>
+                    <span className="text-sm font-semibold">{jornadaAtual.obraNomeAtual === 'ATESTADO' ? 'Você está de ATESTADO hoje. Melhoras!' : `Você está em ${jornadaAtual.obraNomeAtual}. Aproveite!`}</span>
                  </>
               ) : jornadaAtual.bloqueadoPorHoje ? ( 
                  <>
