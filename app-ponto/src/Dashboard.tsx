@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabaseClient';
+import { gerarPdfExtrato, gerarPdfGeral, nomeArquivoPdf, ehAparelhoApple, entregarPdf } from './gerarPdf';
 import { MapPin, Plus, X, FileText, Send, Share2, Eye, AlertTriangle, Building2, Trash2, Search, Navigation, Loader2, ArrowLeft, Clock, ShieldCheck, Fingerprint, FileSignature, Lock, Users, User, Key, Shield, Pencil, Calendar, Filter } from 'lucide-react';
 
 // meu componente para renderizar o link do gps transformado em endereço
@@ -316,6 +317,32 @@ export default function Dashboard() {
       }\n`;
     });
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, '_blank');
+  };
+
+  // No iPhone/iPad o window.print() não gera PDF (e nem abre com o app instalado na tela
+  // inicial), então lá o PDF é montado como arquivo e entregue pela folha de compartilhamento.
+  // extrato = colaborador selecionado; null = relatório geral do filtro atual.
+  const exportarPdf = async (extrato) => {
+    if (!ehAparelhoApple()) {
+      if (extrato) { window.print(); return; }
+      setExtratoSelecionado(null);
+      setTimeout(() => window.print(), 100);
+      return;
+    }
+
+    try {
+      const [ano, mes] = mesFiltro.split('-');
+      const bytes = extrato
+        ? gerarPdfExtrato({ competencia: `${mes}/${ano}`, extrato })
+        : gerarPdfGeral({ inicio: dataMinimaLog, fim: dataMaximaLog, funcionarios: resumoFiltrado });
+      const nomeArquivo = extrato
+        ? nomeArquivoPdf('folha-ponto', extrato.nome, mesFiltro)
+        : nomeArquivoPdf('relatorio-fechamento', mesFiltro);
+      await entregarPdf(bytes, nomeArquivo);
+    } catch (erro) {
+      console.error(erro);
+      alert('Não foi possível gerar o PDF. ' + (erro?.message || 'Tente novamente.'));
+    }
   };
 
   const abrirEdicaoPonto = (linha) => {
@@ -663,7 +690,7 @@ export default function Dashboard() {
 
               <div className="flex flex-col sm:flex-row gap-3">
                  <button onClick={() => setExtratoSelecionado(null)} className="w-full sm:w-auto px-6 flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 rounded-xl transition-all border border-slate-700"><ArrowLeft size={20} /> Voltar</button>
-                 <button onClick={() => window.print()} className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-900/20"><FileText size={20} /> Baixar PDF Unificado</button>
+                 <button onClick={() => exportarPdf(extratoSelecionado)} className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-900/20"><FileText size={20} /> Baixar PDF Unificado</button>
                  <button onClick={() => enviarExtratoIndividualWhats(extratoSelecionado)} className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-emerald-900/20"><Send size={20} /> Enviar p/ WhatsApp</button>
               </div>
             </div>
@@ -809,7 +836,7 @@ export default function Dashboard() {
 
               <button onClick={() => { setFormManual({ funcionario_id: '', tipo_lancamento: 'normal', data_inicio: '', data_fim: '', hora_entrada: '07:00', hora_saida: '17:00', obra_nome: 'Lançamento Manual / Base', intervalo: 'auto' }); setEditandoPonto(false); setModalAberto(true); }} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700/60 font-semibold text-sm rounded-xl transition-all shadow-sm"><Plus size={18} /> Lançamento</button>
               <button onClick={() => setModalObraAberto(true)} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 font-semibold text-sm rounded-xl transition-all shadow-sm"><Building2 size={18} /> Obras</button>
-              <button onClick={() => { setExtratoSelecionado(null); setTimeout(() => window.print(), 100); }} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 font-semibold text-sm rounded-xl transition-all shadow-sm"><FileText size={18} /> PDF Geral</button>
+              <button onClick={() => exportarPdf(null)} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 font-semibold text-sm rounded-xl transition-all shadow-sm"><FileText size={18} /> PDF Geral</button>
             </div>
           </div>
 
